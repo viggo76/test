@@ -1,0 +1,4 @@
+build/
+pomodoro
+pomodoro.exe
+*.o
