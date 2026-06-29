@@ -1,7 +1,7 @@
 #include "unity.h"
 
-void setUp(void) {}
-void tearDown(void) {}
+extern void setUp(void);
+extern void tearDown(void);
 
 extern void test_timer_init_sets_state_idle(void);
 extern void test_timer_init_sets_correct_duration(void);
