@@ -1,5 +1,5 @@
 /* =========================================================================
-    Unity - A Test Framework for C
+    Unity - A Test Framework for C (Simplified)
     ThrowTheSwitch.org
     Copyright (c) 2007-25 Mike Karlesky, Mark VanderVoord, & Greg Williams
     SPDX-License-Identifier: MIT
@@ -11,48 +11,59 @@
 #include <stdlib.h>
 
 /*-------------------------------------------------------
- * Internal State
+ * Global state
  *-------------------------------------------------------*/
 
-static int TestsPassed = 0;
-static int TestsFailed = 0;
-static int TestCount = 0;
+jmp_buf UnityJumpBuf;
+
+int tests_run     = 0;
+int tests_passed  = 0;
+int tests_failed  = 0;
+int tests_ignored = 0;
 
 /*-------------------------------------------------------
  * Core Functions
  *-------------------------------------------------------*/
 
-int UnityBegin(void)
+void UnityBegin(void)
 {
-    TestsPassed = 0;
-    TestsFailed = 0;
-    TestCount = 0;
-    return 0;
+    tests_run     = 0;
+    tests_passed  = 0;
+    tests_failed  = 0;
+    tests_ignored = 0;
+    printf("\n===== Unity Test Runner =====\n\n");
 }
 
 int UnityEnd(void)
 {
     printf("\n-----------------------\n");
-    printf("%d Tests %d Passed %d Failed\n",
-           TestsPassed + TestsFailed, TestsPassed, TestsFailed);
+    printf("%d Tests %d Passed %d Failed %d Ignored\n",
+           tests_run, tests_passed, tests_failed, tests_ignored);
     printf("-----------------------\n");
-    return TestsFailed > 0 ? 1 : 0;
+    return (tests_failed > 0) ? 1 : 0;
 }
 
-void UnityFail(const char *msg, const char *file, int line)
+void UnityFail(const char *file, int line, const char *msg)
 {
-    (void)file;
-    TestsFailed++;
-    TestCount++;
-    printf("[FAIL] %s (line %d)\n", msg, line);
+    tests_failed++;
+    tests_run++;
+    printf("[FAIL] %s:%d: %s\n", file, line, msg ? msg : "Failure");
+    longjmp(UnityJumpBuf, 1);
 }
 
 void UnityPass(const char *file, int line)
 {
     (void)file;
     (void)line;
-    TestsPassed++;
-    TestCount++;
+    tests_passed++;
+    tests_run++;
+}
+
+void UnityIgnore(const char *file, int line, const char *msg)
+{
+    tests_ignored++;
+    tests_run++;
+    printf("[IGNORE] %s:%d: %s\n", file, line, msg ? msg : "Test ignored");
 }
 
 /*-------------------------------------------------------
